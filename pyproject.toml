@@ -26,6 +26,7 @@ dependencies = [
     "typer>=0.21.2",
     "uvicorn>=0.42.0",
     "langchain-openai>=1.2.1",
+    "streamlit>=1.57.0",
 ]
 
 [dependency-groups]
