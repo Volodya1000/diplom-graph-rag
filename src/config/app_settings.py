@@ -6,7 +6,7 @@ from typing import Annotated, Any, Union
 
 import yaml
 from pydantic import Field, computed_field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict, PydanticBaseSettingsSource
 
 from src.config.chunking_settings import ChunkingSettings
 from src.config.extraction_settings import ExtractionSettings
@@ -24,20 +24,24 @@ LLMSettingsType = Annotated[
 
 class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
         env_nested_delimiter="__",
         extra="ignore",
     )
 
     embedding_model: str
+    embedding_device: str = "cpu"
 
     api_host: str = "0.0.0.0"
     api_port: int = 8001
+    public_api_url: str | None = None
 
     @computed_field
     @property
     def api_base_url(self) -> str:
+        if self.public_api_url:
+            return self.public_api_url.rstrip("/")
         host = "localhost" if self.api_host == "0.0.0.0" else self.api_host
         return f"http://{host}:{self.api_port}"
 
@@ -47,6 +51,15 @@ class AppSettings(BaseSettings):
     parsing: ParsingSettings
     extraction: ExtractionSettings
     rag: RAGSettings = RAGSettings()
+
+    @classmethod
+    def settings_customise_sources(
+        cls, settings_cls: type[BaseSettings], init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource, dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ):
+        # YAML is the baseline; explicit environment and .env override it in Docker and locally.
+        return env_settings, dotenv_settings, init_settings, file_secret_settings
 
 
 def _project_root() -> Path:

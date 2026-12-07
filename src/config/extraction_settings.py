@@ -7,7 +7,7 @@ class ExtractionSettings(BaseModel):
     min_entity_name_chars: int = 2
     max_triples_per_chunk: int = 15
 
-    no_vector_merge_types: set[str] = Field(default_factory=lambda: {"date", "event"})
+    no_vector_merge_types: set[str] = Field(default_factory=lambda: {"date", "event", "дата", "событие"})
 
     strict_allowed_relations: bool = True
 

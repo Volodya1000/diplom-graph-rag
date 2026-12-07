@@ -80,7 +80,9 @@ async def _run(ttl_path: Path, force: bool):
 
     except ValueError as e:
         console.print(f"[bold red]❌ Ошибка валидации TTL файла:[/bold red]\n{e!s}")
+        raise
     except Exception as e:
         console.print(f"[bold red]✖ Системная ошибка:[/bold red] {e}")
+        raise
     finally:
         await container.close()

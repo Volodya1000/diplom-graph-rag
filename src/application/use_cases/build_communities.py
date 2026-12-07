@@ -103,9 +103,7 @@ class BuildCommunitiesUseCase:
                     e,
                 )
 
-                name = f"Сообщество #{community.community_id}"
-
-                summary = "Не удалось автоматически сгенерировать описание сообщества."
+                raise
 
             await self._analytics.save_community_summary(
                 community_id=community.community_id,

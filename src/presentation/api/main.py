@@ -34,6 +34,8 @@ async def lifespan(app: FastAPI):
         logger.info("📐 Векторные индексы Neo4j успешно обеспечены (startup)")
     except Exception as e:
         logger.exception(f"❌ Ошибка при создании индексов на старте: {e}")
+        await container.close()
+        raise
 
     yield
 
@@ -43,7 +45,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="GraphRAG API",
-    description="Knowledge Graph RAG with Neo4j and Ollama",
+    description="Knowledge Graph RAG with Neo4j and vLLM",
     version="1.0.0",
     lifespan=lifespan,
 )

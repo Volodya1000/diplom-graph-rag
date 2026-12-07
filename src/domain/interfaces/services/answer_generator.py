@@ -14,6 +14,7 @@ class IAnswerGenerator(ABC):
         question: str,
         context: str,
         system_prompt: str | None = None,
+        temperature: float | None = None,
     ) -> str:
         """
         Генерирует ответ на вопрос по предоставленному контексту.

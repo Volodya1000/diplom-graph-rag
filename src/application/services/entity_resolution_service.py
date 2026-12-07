@@ -17,16 +17,20 @@ from src.domain.utils.normalize_predicate import normalize_predicate
 
 
 class EntityRegistry:
-    def __init__(self, levenshtein_threshold: float = 0.85):
+    def __init__(self, levenshtein_threshold: float = 0.85, *, matcher: EntityResolutionMatcher | None = None):
         self._by_name: dict[str, InstanceNode] = {}
-        self._threshold = levenshtein_threshold
+        self._matcher = matcher or EntityResolutionMatcher(levenshtein_threshold=levenshtein_threshold)
 
-    def find(self, name: str) -> InstanceNode | None:
+    def find(self, name: str, *, class_name: str = "") -> InstanceNode | None:
         key = name.strip().lower()
         if key in self._by_name:
             return self._by_name[key]
+        if not self._matcher.allows_fuzzy_match(class_name):
+            return None
         for existing_key, inst in self._by_name.items():
-            if self._similarity(key, existing_key) >= self._threshold:
+            if not self._matcher.allows_fuzzy_match(inst.class_name):
+                continue
+            if self._similarity(key, existing_key) >= self._matcher.levenshtein_threshold:
                 return inst
         return None
 
@@ -74,9 +78,7 @@ class EntityResolutionOrchestrator:
         self.matcher = matcher
 
     def create_registry(self) -> EntityRegistry:
-        return EntityRegistry(
-            levenshtein_threshold=self.matcher.levenshtein_threshold,
-        )
+        return EntityRegistry(matcher=self.matcher)
 
     async def process_extraction(
         self,
@@ -114,7 +116,7 @@ class EntityResolutionOrchestrator:
             # Используем каноническое написание класса из T-Box
             canonical_type = allowed_classes[type_clean.lower()]
 
-            existing = registry.find(name_clean)
+            existing = registry.find(name_clean, class_name=canonical_type)
             if existing:
                 chunk_name_map[name_lower] = existing
                 instances.append(existing)

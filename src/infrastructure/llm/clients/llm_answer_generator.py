@@ -22,7 +22,7 @@ class OllamaAnswerGenerator(IAnswerGenerator):
     def __init__(self, factory: ChatModelFactory):
         self._factory = factory
         # Используем текстовый режим (не JSON)
-        self._llm = factory.create_text(temperature=0.3)
+        self._llm = factory.create_text()
         self._structured_runner = StructuredOutputRunner(factory.create_json(temperature=0.1))
 
     async def generate(
@@ -30,13 +30,15 @@ class OllamaAnswerGenerator(IAnswerGenerator):
         question: str,
         context: str,
         system_prompt: str | None = None,
+        temperature: float | None = None,
     ) -> str:
         prompt = (
-            get_answer_generation_prompt(system_prompt=system_prompt)
+            get_answer_generation_prompt(system_prompt=system_prompt, literal_system=True)
             if system_prompt
             else get_answer_generation_prompt()
         )
-        chain = prompt | self._llm | RunnableLambda(clean_text_output)
+        llm = self._llm if temperature is None else self._llm.bind(temperature=temperature)
+        chain = prompt | llm | RunnableLambda(clean_text_output)
 
         try:
             result: str = await chain.ainvoke(
@@ -48,7 +50,7 @@ class OllamaAnswerGenerator(IAnswerGenerator):
             return result
         except Exception as e:
             logger.exception(f"❌ Генерация ответа: {e}")
-            return f"Ошибка генерации ответа: {e}"
+            raise
 
     async def generate_structured(
         self,

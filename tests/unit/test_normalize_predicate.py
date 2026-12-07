@@ -37,6 +37,9 @@ class TestNormalizePredicate:
 
         assert result == "PART_OF"
 
+    def test_cyrillic_letters_are_preserved(self):
+        assert normalize_predicate("ведёт-учёт") == "ВЕДЁТ_УЧЁТ"
+
     def test_empty_string_returns_related_to(self):
         result = normalize_predicate("")
 

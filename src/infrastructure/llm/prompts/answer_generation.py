@@ -1,4 +1,5 @@
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.messages import SystemMessage
 
 DEFAULT_QA_SYSTEM_PROMPT = (
     "Ты — экспертная аналитическая QA-система.\n"
@@ -22,10 +23,11 @@ DEFAULT_QA_SYSTEM_PROMPT = (
 
 def get_answer_generation_prompt(
     system_prompt: str = DEFAULT_QA_SYSTEM_PROMPT,
+    *, literal_system: bool = False,
 ) -> ChatPromptTemplate:
     return ChatPromptTemplate.from_messages(
         [
-            ("system", system_prompt),
+            SystemMessage(content=system_prompt) if literal_system else ("system", system_prompt),
             (
                 "human",
                 ("=== КОНТЕКСТ ===\n{context}\n\n=== ВОПРОС ===\n{question}\n\nОтвет:"),

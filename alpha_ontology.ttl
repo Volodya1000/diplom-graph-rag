@@ -4,364 +4,253 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <http://example.org/gr_a3> a owl:Ontology ;
-    rdfs:label "GR_A3 Knowledge Graph Ontology" ;
-    rdfs:comment "Экспортировано из проекта gr_a3, обновлено для риск-менеджмента и ПОД/ФТ" .
+    rdfs:label "Онтология графа знаний GR_A3" ;
+    rdfs:comment "Полная онтология: корпоративное управление, риск-менеджмент, ПОД/ФТ, комплаенс и гарантии вкладов. Оптимизирована для Graph RAG." .
 
 # ============================================
 # КЛАССЫ
 # ============================================
 
-:Address a owl:Class ;
-    rdfs:subClassOf :Location ;
-    rdfs:comment "Почтовый или физический адрес" .
-
-:Company a owl:Class ;
-    rdfs:subClassOf :Organization ;
-    rdfs:comment "Коммерческая компания" .
-
-:Concept a owl:Class ;
-    rdfs:comment "Понятия, термины и абстракции" .
-
-:Risk a owl:Class ;
-    rdfs:subClassOf :Concept ;
-    rdfs:comment "Виды рисков в деятельности организации" .
-
-:Instrument a owl:Class ;
-    rdfs:subClassOf :Concept ;
-    rdfs:comment "Инструменты управления рисками и процессами" .
-
-:Control a owl:Class ;
-    rdfs:subClassOf :Process ;
-    rdfs:comment "Контрольные меры и процедуры" .
-
-:Client a owl:Class ;
-    rdfs:comment "Клиент организации" .
-
-:PEP a owl:Class ;
-    rdfs:subClassOf :Client ;
-    rdfs:comment "Политически значимое лицо" .
-
-:SuspiciousOperation a owl:Class ;
-    rdfs:comment "Подозрительная операция или транзакция" .
-
-:Date a owl:Class ;
-    rdfs:comment "Календарная дата" .
-
-:Document a owl:Class ;
-    rdfs:comment "Официальный документ" .
-
-:Event a owl:Class ;
-    rdfs:comment "Событие или инцидент" .
-
-:GovernmentOrg a owl:Class ;
-    rdfs:subClassOf :Organization ;
-    rdfs:comment "Государственный орган" .
-
-:LegalAct a owl:Class ;
-    rdfs:subClassOf :Document ;
-    rdfs:comment "Нормативно-правовой акт" .
-
-:LegalEntity a owl:Class ;
-    rdfs:comment "Юридическое лицо" .
-
-:Location a owl:Class ;
-    rdfs:comment "Географическое местоположение" .
-
-:Organization a owl:Class ;
-    rdfs:subClassOf :LegalEntity ;
-    rdfs:comment "Организация любого типа" .
-
-:Person a owl:Class ;
-    rdfs:comment "Физическое лицо (общий класс)" .
-
-:PhysicalPerson a owl:Class ;
-    rdfs:subClassOf :Person ;
-    rdfs:comment "Конкретное физическое лицо" .
-
-:Process a owl:Class ;
-    rdfs:comment "Бизнес-процесс или процедура" .
-
-:Product a owl:Class ;
-    rdfs:comment "Продукт или услуга организации" .
-
-:Project a owl:Class ;
-    rdfs:comment "Проект организации" .
-
-:Regulation a owl:Class ;
-    rdfs:subClassOf :Document ;
-    rdfs:comment "Регуляторный документ или требование" .
-
-:Role a owl:Class ;
-    rdfs:comment "Должностная или функциональная роль" .
-
-:Startup a owl:Class ;
-    rdfs:subClassOf :Company ;
-    rdfs:comment "Стартап-компания" .
-
-:Subsidiary a owl:Class ;
-    rdfs:subClassOf :Company ;
-    rdfs:comment "Дочерняя компания" .
-
-:System a owl:Class ;
-    rdfs:comment "Организационная или ИТ-система" .
-
-:Technology a owl:Class ;
-    rdfs:subClassOf :Concept ;
-    rdfs:comment "Технология или техническое решение" .
-
-:TimePeriod a owl:Class ;
-    rdfs:subClassOf :Date ;
-    rdfs:comment "Период времени" .
-
-:Bank a owl:Class ;
-    rdfs:subClassOf :Company ;
-    rdfs:comment "Коммерческий банк" .
-
-:BankAccount a owl:Class ;
-    rdfs:subClassOf :Product ;
-    rdfs:comment "Банковский счет" .
-
-:BankDeposit a owl:Class ;
-    rdfs:subClassOf :BankAccount ;
-    rdfs:comment "Банковский вклад" .
-
-:CentralBank a owl:Class ;
-    rdfs:subClassOf :GovernmentOrg ;
-    rdfs:comment "Центральный банк" .
-
-:Department a owl:Class ;
-    rdfs:subClassOf :Organization ;
-    rdfs:comment "Подразделение организации" .
-
-:ConflictOfInterest a owl:Class ;
-    rdfs:subClassOf :Risk ;
-    rdfs:comment "Конфликт интересов" .
+:Понятие a owl:Class ; rdfs:comment "Абстрактные понятия и термины" .
+:Место a owl:Class ; rdfs:comment "Географическое местоположение" .
+:Адрес a owl:Class ; rdfs:subClassOf :Место ; rdfs:comment "Почтовый или физический адрес" .
+:Дата a owl:Class ; rdfs:comment "Календарная дата" .
+:ПериодВремени a owl:Class ; rdfs:subClassOf :Дата ; rdfs:comment "Период времени" .
+:Событие a owl:Class ; rdfs:comment "Событие или инцидент" .
+:Документ a owl:Class ; rdfs:comment "Официальный документ" .
+:НормативныйПравовойАкт a owl:Class ; rdfs:subClassOf :Документ ; rdfs:comment "Нормативно-правовой акт" .
+:ЛокальныйНормативныйАкт a owl:Class ; rdfs:subClassOf :Документ ; rdfs:comment "Внутренний регуляторный документ или требование" .
+:Лицензия a owl:Class ; rdfs:subClassOf :Документ ; rdfs:comment "Специальное разрешение / Лицензия" .
+:Реестр a owl:Class ; rdfs:subClassOf :Документ ; rdfs:comment "Официальный реестр (например, реестр банков, реестр требований)" .
+:Процесс a owl:Class ; rdfs:comment "Бизнес-процесс или процедура" .
+:Проект a owl:Class ; rdfs:comment "Проект организации" .
+:Система a owl:Class ; rdfs:comment "Организационная или ИТ-система" .
+:Технология a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Технология или ИТ-решение" .
+:Инструмент a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Инструменты управления рисками и процессами" .
+:Продукт a owl:Class ; rdfs:comment "Продукт или услуга" .
+:Валюта a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Валюта (национальная или иностранная)" .
 
 # ============================================
-# OBJECT PROPERTIES
+# 2. ОРГАНИЗАЦИИ, ЛИЦА И РОЛИ
 # ============================================
 
-:ACQUIRED a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :Company ;
-    rdfs:comment "Приобретает компанию" .
+:ЮридическоеЛицо a owl:Class ; rdfs:comment "Юридическое лицо" .
+:Организация a owl:Class ; rdfs:subClassOf :ЮридическоеЛицо ; rdfs:comment "Организация любого типа" .
+:Компания a owl:Class ; rdfs:subClassOf :Организация ; rdfs:comment "Коммерческая компания" .
+:Банк a owl:Class ; rdfs:subClassOf :Компания ; rdfs:comment "Коммерческий банк" .
+:Стартап a owl:Class ; rdfs:subClassOf :Компания ; rdfs:comment "Стартап-компания" .
+:ДочерняяКомпания a owl:Class ; rdfs:subClassOf :Компания ; rdfs:comment "Дочерняя компания" .
+:ГосударственныйОрган a owl:Class ; rdfs:subClassOf :Организация ; rdfs:comment "Государственный орган" .
+:ЦентральныйБанк a owl:Class ; rdfs:subClassOf :ГосударственныйОрган ; rdfs:comment "Центральный банк" .
+:АгентствоПоГарантированномуВозмещениюВкладов a owl:Class ; rdfs:subClassOf :ГосударственныйОрган ; rdfs:comment "Агентство по гарантированному возмещению вкладов" .
+:Подразделение a owl:Class ; rdfs:subClassOf :Организация ; rdfs:comment "Подразделение организации" .
 
-:APPLIES_TO a owl:ObjectProperty ;
-    rdfs:domain :Document, :Regulation, :Concept ;
-    rdfs:range :Organization, :Person, :Role, :Department ;
-    rdfs:comment "Применяется к субъекту" .
+:Человек a owl:Class ; rdfs:comment "Физическое лицо (общий класс)" .
+:ФизическоеЛицо a owl:Class ; rdfs:subClassOf :Человек ; rdfs:comment "Конкретное физическое лицо" .
+:Роль a owl:Class ; rdfs:comment "Должностная или функциональная роль" .
+:Клиент a owl:Class ; rdfs:comment "Клиент организации" .
+:ПолитическиЗначимоеЛицо a owl:Class ; rdfs:subClassOf :Клиент ; rdfs:comment "Политически значимое лицо" .
+:Партнёр a owl:Class ; rdfs:subClassOf :Организация ; rdfs:comment "Деловой партнер, контрагент" .
+:Конкурент a owl:Class ; rdfs:subClassOf :Организация ; rdfs:comment "Конкурент" .
 
-:BORN_ON a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Date ;
-    rdfs:comment "Дата рождения" .
+:БанковскийСчёт a owl:Class ; rdfs:subClassOf :Продукт ; rdfs:comment "Банковский счет" .
+:БанковскийВклад a owl:Class ; rdfs:subClassOf :БанковскийСчёт ; rdfs:comment "Банковский вклад" .
+:ФинансовоеОбязательство a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Финансовое обязательство (банка, агентства)" .
 
-:CAUSED_BY a owl:ObjectProperty ;
-    rdfs:domain :Event, :Concept, :Risk, :Process ;
-    rdfs:range :Event, :Risk, :Concept ;
-    rdfs:comment "Вызвано указанной причиной" .
+# ============================================
+# 3. КОРПОРАТИВНОЕ УПРАВЛЕНИЕ И ЦЕННОСТИ
+# ============================================
 
-:COMPLIES_WITH a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Process, :System ;
-    rdfs:range :LegalAct, :Regulation ;
-    rdfs:comment "Соответствует нормативному акту" .
+:КорпоративноеУправление a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Система корпоративного управления" .
+:КорпоративнаяЦенность a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Корпоративная ценность (Открытость, Партнерство и т.д.)" .
+:КорпоративнаяЭтика a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Корпоративная этика" .
+:Принцип a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Принцип управления или деятельности" .
+:Стратегия a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Стратегия развития" .
+:БанковскаяТайна a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Банковская/коммерческая тайна" .
 
-:CONTAINS a owl:ObjectProperty ;
-    rdfs:domain :Location ;
-    rdfs:range :Location ;
-    rdfs:comment "Содержит в себе другую локацию" .
+:Акционер a owl:Class ; rdfs:subClassOf :ЮридическоеЛицо ; rdfs:comment "Акционер" .
+:МажоритарныйАкционер a owl:Class ; rdfs:subClassOf :Акционер .
+:МиноритарныйАкционер a owl:Class ; rdfs:subClassOf :Акционер .
 
-:CREATED a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Product ;
-    rdfs:comment "Создал продукт" .
+:ОбщееСобраниеАкционеров a owl:Class ; rdfs:subClassOf :Событие ; rdfs:comment "Общее собрание акционеров" .
+:НаблюдательныйСовет a owl:Class ; rdfs:subClassOf :Подразделение ; rdfs:comment "Наблюдательный совет" .
+:Правление a owl:Class ; rdfs:subClassOf :Подразделение ; rdfs:comment "Правление" .
 
-:DIED_ON a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Date ;
-    rdfs:comment "Дата смерти" .
+:НезависимыйДиректор a owl:Class ; rdfs:subClassOf :Роль ; rdfs:comment "Независимый директор" .
+:Председатель a owl:Class ; rdfs:subClassOf :Роль ; rdfs:comment "Председатель Наблюдательного совета / Правления" .
+:ГенеральныйДиректор a owl:Class ; rdfs:subClassOf :Роль ; rdfs:comment "Генеральный директор" .
+:ЧленНаблюдательногоСовета a owl:Class ; rdfs:subClassOf :Роль .
 
-:EMPLOYS a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :Person ;
-    rdfs:comment "Нанимает сотрудника" .
+:Дивиденды a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Дивиденды" .
+:КорпоративныйКонфликт a owl:Class ; rdfs:subClassOf :Событие ; rdfs:comment "Корпоративный конфликт" .
+:КонфликтИнтересов a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Конфликт интересов" .
+:КодексКорпоративногоУправления a owl:Class ; rdfs:subClassOf :Документ .
 
-:ENDS_ON a owl:ObjectProperty ;
-    rdfs:domain :Event ;
-    rdfs:range :Date ;
-    rdfs:comment "Дата окончания события" .
+# ============================================
+# 4. РИСК-МЕНЕДЖМЕНТ (СТРАТЕГИЯ И ВИДЫ)
+# ============================================
 
-:FAMILY_RELATION a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Person ;
-    rdfs:comment "Семейная связь" .
+:Риск a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Риск в деятельности организации" .
+:КредитныйРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Кредитный риск" .
+:РискЛиквидности a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Риск ликвидности" .
+:ПроцентныйРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Процентный риск" .
+:РыночныйРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Рыночный (торговый) риск" .
+:ВалютныйРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Валютный риск" .
+:ОперационныйРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Операционный риск" .
+:СтрановойРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Страновой риск" .
+:СтратегическийРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Стратегический риск" .
+:РепутационныйРиск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Репутационный риск" .
+:Киберриск a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Киберриск и ИТ-риск" .
 
-:FOUNDED_ON a owl:ObjectProperty ;
-    rdfs:domain :Company ;
-    rdfs:range :Date ;
-    rdfs:comment "Дата основания компании" .
+:РискАппетит a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Риск-аппетит" .
+:ТолерантностьКРиску a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Толерантность к риску" .
+:СтрессТестирование a owl:Class ; rdfs:subClassOf :Инструмент ; rdfs:comment "Стресс-тестирование" .
 
-:GUARANTEES a owl:ObjectProperty ;
-    rdfs:domain :GovernmentOrg ;
-    rdfs:range :BankDeposit ;
-    rdfs:comment "Гарантирует вклад" .
+:КомитетПоРискам a owl:Class ; rdfs:subClassOf :Подразделение ; rdfs:comment "Комитет по рискам" .
+:РуководительПоУправлениюРисками a owl:Class ; rdfs:subClassOf :Роль ; rdfs:comment "Руководитель по управлению рисками (CRO)" .
 
-:HAS_ACCOUNT a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Person ;
-    rdfs:range :BankAccount ;
-    rdfs:comment "Имеет банковский счет" .
+# ============================================
+# 5. КОМПЛАЕНС, ПОД/ФТ И ВНУТРЕННИЙ КОНТРОЛЬ
+# ============================================
 
-:HAS_CONTROL a owl:ObjectProperty ;
-    rdfs:domain :System ;
-    rdfs:range :Control ;
-    rdfs:comment "Имеет контрольную меру" .
+:СистемаВнутреннегоКонтроля a owl:Class ; rdfs:subClassOf :Система .
+:Комплаенс a owl:Class ; rdfs:subClassOf :Процесс ; rdfs:comment "Комплаенс-контроль" .
+:ПротиводействиеОтмываниюДоходовИФинансированиюТерроризма a owl:Class ; rdfs:subClassOf :Комплаенс ; rdfs:comment "ПОД/ФТ" .
+:ВнутреннийАудит a owl:Class ; rdfs:subClassOf :Процесс ; rdfs:comment "Внутренний аудит" .
 
-:HAS_RISK a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Client ;
-    rdfs:range :Risk ;
-    rdfs:comment "Подвержен риску" .
+:КонтрольнаяПроцедура a owl:Class ; rdfs:subClassOf :Процесс ; rdfs:comment "Контрольная процедура" .
+:ПредварительныйКонтроль a owl:Class ; rdfs:subClassOf :КонтрольнаяПроцедура ; rdfs:comment "Предварительный контроль" .
+:ТекущийКонтроль a owl:Class ; rdfs:subClassOf :КонтрольнаяПроцедура ; rdfs:comment "Текущий контроль" .
+:ПоследующийКонтроль a owl:Class ; rdfs:subClassOf :КонтрольнаяПроцедура ; rdfs:comment "Последующий контроль" .
 
-:HAS_ROLE a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Role ;
-    rdfs:comment "Занимает роль" .
+:ЛинияЗащиты a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Линия защиты (1, 2, 3)" .
+:ПерваяЛинияЗащиты a owl:Class ; rdfs:subClassOf :ЛинияЗащиты .
+:ВтораяЛинияЗащиты a owl:Class ; rdfs:subClassOf :ЛинияЗащиты .
+:ТретьяЛинияЗащиты a owl:Class ; rdfs:subClassOf :ЛинияЗащиты .
 
-:HEADQUARTERED_IN a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :Address ;
-    rdfs:comment "Головной офис находится по адресу" .
+:ФинансоваяТранзакция a owl:Class ; rdfs:comment "Финансовая транзакция" .
+:ПодозрительнаяОперация a owl:Class ; rdfs:subClassOf :ФинансоваяТранзакция ; rdfs:comment "Подозрительная операция" .
 
-:IDENTIFIES a owl:ObjectProperty ;
-    rdfs:domain :Process, :System ;
-    rdfs:range :Risk, :SuspiciousOperation ;
-    rdfs:comment "Выявляет риск или подозрительную операцию" .
+:ЗнайСвоегоКлиента a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Знай своего клиента (KYC)" .
+:ПерсональныеДанные a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Персональные данные" .
+:Коррупция a owl:Class ; rdfs:subClassOf :Риск ; rdfs:comment "Коррупция" .
+:ИнформационнаяБезопасность a owl:Class ; rdfs:subClassOf :Понятие .
+:РискОриентированныйКонтроль a owl:Class ; rdfs:subClassOf :Понятие .
 
-:INVOLVES a owl:ObjectProperty ;
-    rdfs:domain :Event ;
-    rdfs:range :Person ;
-    rdfs:comment "Вовлекает лицо" .
+:ОтветственныйЗаВнутреннийКонтроль a owl:Class ; rdfs:subClassOf :Роль .
+:ПодразделениеВнутреннегоКонтроля a owl:Class ; rdfs:subClassOf :Подразделение .
+:Инсайдер a owl:Class ; rdfs:subClassOf :Человек ; rdfs:comment "Инсайдер" .
+:АффилированноеЛицо a owl:Class ; rdfs:subClassOf :Человек ; rdfs:comment "Аффилированное лицо" .
 
-:ISSUED_BY a owl:ObjectProperty ;
-    rdfs:domain :Document ;
-    rdfs:range :Organization ;
-    rdfs:comment "Выпущен организацией" .
+# Принципы внутреннего контроля
+:ПринципОтветственности a owl:Class ; rdfs:subClassOf :Принцип .
+:ПринципНепрерывности a owl:Class ; rdfs:subClassOf :Принцип .
+:ПринципРазделенияОбязанностей a owl:Class ; rdfs:subClassOf :Принцип .
+:ПринципОриентацииНаРиск a owl:Class ; rdfs:subClassOf :Принцип .
+:ПринципДостаточностиИнформации a owl:Class ; rdfs:subClassOf :Принцип .
+:ПринципПропорциональности a owl:Class ; rdfs:subClassOf :Принцип .
+:ПринципСвоевременности a owl:Class ; rdfs:subClassOf :Принцип .
 
-:KNOWS a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Person ;
-    rdfs:comment "Знает другое лицо" .
+# ============================================
+# 6. СИСТЕМА ВОЗНАГРАЖДЕНИЙ
+# ============================================
 
-:LED_BY a owl:ObjectProperty ;
-    rdfs:domain :Project ;
-    rdfs:range :Person ;
-    rdfs:comment "Руководится лицом" .
+:СистемаВознагражденийИКомпенсаций a owl:Class ; rdfs:subClassOf :Система .
+:ПолитикаВознаграждения a owl:Class ; rdfs:subClassOf :Документ .
+:ЗаработнаяПлата a owl:Class ; rdfs:subClassOf :Понятие .
+:Грейд a owl:Class ; rdfs:subClassOf :Понятие .
+:Премия a owl:Class ; rdfs:subClassOf :Понятие .
+:ГодоваяПремия a owl:Class ; rdfs:subClassOf :Премия .
+:СоциальныйПакет a owl:Class ; rdfs:subClassOf :Понятие .
+:СтимулирующаяВыплата a owl:Class ; rdfs:subClassOf :Понятие .
+:Возмещение a owl:Class ; rdfs:subClassOf :Понятие ; rdfs:comment "Возмещение/компенсация вкладов" .
 
-:LOCATED_IN a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Person, :Product ;
-    rdfs:range :Location ;
-    rdfs:comment "Находится в локации" .
+:КомитетПоВознаграждениям a owl:Class ; rdfs:subClassOf :Подразделение .
+:НарушениеЛимитаРиска a owl:Class ; rdfs:subClassOf :Событие .
+:РезультатДеятельности a owl:Class ; rdfs:subClassOf :Понятие .
 
-:MANAGES a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Person, :Role, :Department ;
-    rdfs:range :Organization, :Process, :Department, :System ;
-    rdfs:comment "Управляет объектом" .
+# ============================================
+# ОБЪЕКТНЫЕ СВОЙСТВА
+# ============================================
 
-:OCCURRED_AT a owl:ObjectProperty ;
-    rdfs:domain :Event ;
-    rdfs:range :Location ;
-    rdfs:comment "Произошло в локации" .
+# --- Базовые отношения сущностей ---
+:ПРИОБРЕЛА a owl:ObjectProperty ; rdfs:domain :Организация ; rdfs:range :Компания .
+:ПРИМЕНЯЕТСЯ_К a owl:ObjectProperty ; rdfs:domain :Документ, :ЛокальныйНормативныйАкт, :Понятие ; rdfs:range :Организация, :Человек, :Роль, :Подразделение, :Процесс .
+:ДАТА_РОЖДЕНИЯ a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Дата .
+:ДАТА_СМЕРТИ a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Дата .
+:СОСТОИТ_В_РОДСТВЕ a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Человек .
+:ЗНАЕТ a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Человек .
+:ПРОЖИВАЕТ_ПО_АДРЕСУ a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Адрес .
+:ДАТА_ОСНОВАНИЯ a owl:ObjectProperty ; rdfs:domain :Компания ; rdfs:range :Дата .
+:АДРЕС_ГОЛОВНОГО_ОФИСА a owl:ObjectProperty ; rdfs:domain :Организация ; rdfs:range :Адрес .
+:НАХОДИТСЯ_В a owl:ObjectProperty ; rdfs:domain :Организация, :Человек, :Продукт ; rdfs:range :Место .
+:СОДЕРЖИТ a owl:ObjectProperty ; rdfs:domain :Место ; rdfs:range :Место .
+:ВХОДИТ_В_СОСТАВ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение, :Система ; rdfs:range :Организация, :Система .
+:СВЯЗАНО_С a owl:ObjectProperty ; rdfs:domain :Понятие ; rdfs:range :Понятие .
 
-:OCCURRED_ON a owl:ObjectProperty ;
-    rdfs:domain :Event ;
-    rdfs:range :Date ;
-    rdfs:comment "Произошло в дату" .
+# --- Владение, структура, кооперация ---
+:НАНИМАЕТ a owl:ObjectProperty ; rdfs:domain :Организация ; rdfs:range :Человек .
+:РАБОТАЕТ_В a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Организация .
+:ЗАНИМАЕТ_РОЛЬ a owl:ObjectProperty ; rdfs:domain :Человек ; rdfs:range :Роль .
+:ВЛАДЕЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Человек ; rdfs:range :Организация, :Продукт .
+:ИМЕЕТ_СЧЁТ a owl:ObjectProperty ; rdfs:domain :Организация, :Человек ; rdfs:range :БанковскийСчёт .
+:ИМЕЕТ_АКЦИОНЕРА a owl:ObjectProperty ; rdfs:domain :Компания ; rdfs:range :Акционер .
+:ВЫПЛАЧИВАЕТ_ДИВИДЕНДЫ a owl:ObjectProperty ; rdfs:domain :Компания ; rdfs:range :Акционер .
+:СОТРУДНИЧАЕТ_С a owl:ObjectProperty ; rdfs:domain :Организация, :Человек ; rdfs:range :Организация, :Человек, :Партнёр .
 
-:OWNS a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Person ;
-    rdfs:range :Organization, :Product ;
-    rdfs:comment "Владеет объектом" .
+# --- Процессы, управление, иерархия ---
+:ОБУСЛОВЛЕНО a owl:ObjectProperty ; rdfs:domain :Событие, :Понятие, :Риск, :Процесс ; rdfs:range :Событие, :Риск, :Понятие .
+:УПРАВЛЯЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Человек, :Роль, :Подразделение ; rdfs:range :Организация, :Процесс, :Подразделение, :Система, :Риск .
+:ВОЗГЛАВЛЯЕТСЯ a owl:ObjectProperty ; rdfs:domain :Проект, :Подразделение ; rdfs:range :Человек, :Роль .
+:КУРИРУЕТ a owl:ObjectProperty ; rdfs:domain :Подразделение, :Роль ; rdfs:range :Процесс, :Подразделение, :Роль .
+:ПОДЧИНЯЕТСЯ a owl:ObjectProperty ; rdfs:domain :Человек, :Роль, :Подразделение ; rdfs:range :Человек, :Роль, :Подразделение .
+:ПОДОТЧЁТЕН a owl:ObjectProperty ; rdfs:domain :Человек, :Роль, :Подразделение ; rdfs:range :НаблюдательныйСовет, :ОбщееСобраниеАкционеров, :ГосударственныйОрган .
+:КООРДИНИРУЕТ a owl:ObjectProperty ; rdfs:domain :Подразделение, :Роль ; rdfs:range :Подразделение, :Процесс .
+:НАЗНАЧАЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение, :НаблюдательныйСовет ; rdfs:range :Роль, :Человек .
+:ИЗБИРАЕТ a owl:ObjectProperty ; rdfs:domain :ОбщееСобраниеАкционеров ; rdfs:range :НаблюдательныйСовет, :Роль .
 
-:PARTICIPATED_IN a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Event ;
-    rdfs:comment "Участвовал в событии" .
+# --- События и транзакции ---
+:ДАТА_НАЧАЛА a owl:ObjectProperty ; rdfs:domain :Событие, :Процесс ; rdfs:range :Дата .
+:ДАТА_ОКОНЧАНИЯ a owl:ObjectProperty ; rdfs:domain :Событие, :Процесс ; rdfs:range :Дата .
+:ДАТА_СОБЫТИЯ a owl:ObjectProperty ; rdfs:domain :Событие, :ФинансоваяТранзакция ; rdfs:range :Дата .
+:МЕСТО_СОБЫТИЯ a owl:ObjectProperty ; rdfs:domain :Событие, :ФинансоваяТранзакция ; rdfs:range :Место .
+:МЕСТО_ПРОВЕДЕНИЯ a owl:ObjectProperty ; rdfs:domain :Событие ; rdfs:range :Место .
+:ВОВЛЕКАЕТ a owl:ObjectProperty ; rdfs:domain :Событие, :Процесс, :ФинансоваяТранзакция ; rdfs:range :Человек, :Организация, :Роль .
+:УЧАСТВОВАЛ_В a owl:ObjectProperty ; rdfs:domain :Человек, :Организация ; rdfs:range :Событие .
+:ВЫПОЛНЯЕТ a owl:ObjectProperty ; rdfs:domain :Человек, :Организация, :Подразделение, :Роль, :Система ; rdfs:range :Процесс, :ФинансоваяТранзакция, :КонтрольнаяПроцедура .
 
-:PART_OF a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :Organization ;
-    rdfs:comment "Является частью другой организации" .
+# --- Документы, системы и ресурсы ---
+:ПРОИЗВОДИТ a owl:ObjectProperty ; rdfs:domain :Организация ; rdfs:range :Продукт .
+:ПРОИЗВОДИТЕЛЬ a owl:ObjectProperty ; rdfs:domain :Продукт ; rdfs:range :Организация .
+:СОЗДАЛ a owl:ObjectProperty ; rdfs:domain :Человек, :Организация, :Подразделение ; rdfs:range :Продукт, :Документ .
+:ВЫПУСКАЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :ГосударственныйОрган ; rdfs:range :Документ, :Продукт, :Лицензия .
+:ИСПОЛЬЗУЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение, :Система, :Процесс ; rdfs:range :Понятие, :Технология, :Инструмент .
+:ВНЕДРЯЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение ; rdfs:range :Процесс, :Инструмент, :Система .
+:ТРЕБУЕТ a owl:ObjectProperty ; rdfs:domain :Процесс, :Система, :Документ ; rdfs:range :Понятие, :Процесс, :Документ .
+:ПРЕДОСТАВЛЯЕТ_МЕТОДИКУ a owl:ObjectProperty ; rdfs:domain :Подразделение, :Организация ; rdfs:range :Процесс, :Система .
 
-:PRODUCED_BY a owl:ObjectProperty ;
-    rdfs:domain :Product ;
-    rdfs:range :Organization ;
-    rdfs:comment "Произведен организацией" .
+# --- Регулирование, Контроль и Безопасность ---
+:РЕГУЛИРУЕТ a owl:ObjectProperty ; rdfs:domain :ГосударственныйОрган, :ЦентральныйБанк, :Документ ; rdfs:range :Организация, :Процесс, :Система .
+:СООТВЕТСТВУЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Процесс, :Система, :Роль ; rdfs:range :НормативныйПравовойАкт, :ЛокальныйНормативныйАкт, :Документ, :Принцип .
+:ПРЕДУСМАТРИВАЕТ_КОНТРОЛЬ a owl:ObjectProperty ; rdfs:domain :Система, :Процесс, :Риск ; rdfs:range :КонтрольнаяПроцедура, :ЛинияЗащиты .
+:СНИЖАЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Процесс, :Система, :КонтрольнаяПроцедура, :Инструмент ; rdfs:range :Риск, :Событие .
+:ВЫЯВЛЯЕТ a owl:ObjectProperty ; rdfs:domain :Процесс, :Система, :Подразделение, :КонтрольнаяПроцедура ; rdfs:range :Риск, :ПодозрительнаяОперация, :Событие .
+:ПОДВЕРЖЕН_РИСКУ a owl:ObjectProperty ; rdfs:domain :Организация, :Клиент, :Процесс, :ФинансоваяТранзакция ; rdfs:range :Риск .
+:ОТСЛЕЖИВАЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение, :Система, :Роль ; rdfs:range :Процесс, :Понятие, :Риск, :Система, :ФинансоваяТранзакция .
+:ОЦЕНИВАЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение, :Роль ; rdfs:range :Система, :Человек, :Процесс, :РезультатДеятельности, :Риск .
+:УТВЕРЖДАЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :ОбщееСобраниеАкционеров, :НаблюдательныйСовет, :Роль ; rdfs:range :Документ, :Процесс, :Понятие .
+:ОБЕСПЕЧИВАЕТ_СОБЛЮДЕНИЕ a owl:ObjectProperty ; rdfs:domain :Система, :Подразделение, :Роль ; rdfs:range :Понятие, :ЛокальныйНормативныйАкт, :Документ .
+:ЗАЩИЩАЕТ a owl:ObjectProperty ; rdfs:domain :Система, :Процесс, :Подразделение, :Роль ; rdfs:range :ИнформационнаяБезопасность, :БанковскаяТайна, :Понятие, :ПерсональныеДанные .
+:ИМЕЕТ_ОБЯЗАТЕЛЬСТВО a owl:ObjectProperty ; rdfs:domain :Организация, :ГосударственныйОрган, :Человек ; rdfs:range :ФинансовоеОбязательство, :Процесс .
+:ГАРАНТИРУЕТ a owl:ObjectProperty ; rdfs:domain :АгентствоПоГарантированномуВозмещениюВкладов, :ГосударственныйОрган ; rdfs:range :БанковскийВклад, :ФинансовоеОбязательство .
+:РАСКРЫВАЕТ_ИНФОРМАЦИЮ_О a owl:ObjectProperty ; rdfs:domain :Компания, :Организация ; rdfs:range :Документ, :Событие, :Понятие .
+:УРЕГУЛИРУЕТ a owl:ObjectProperty ; rdfs:domain :Подразделение, :Роль, :Организация ; rdfs:range :КорпоративныйКонфликт, :Риск, :Событие .
+:НАПРАВЛЯЕТ a owl:ObjectProperty ; rdfs:domain :Принцип, :КорпоративнаяЦенность, :Документ ; rdfs:range :Компания, :Процесс, :Человек, :Роль .
 
-:PRODUCES a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :Product ;
-    rdfs:comment "Производит продукт" .
-
-:REGULATES a owl:ObjectProperty ;
-    rdfs:domain :CentralBank, :Document ;
-    rdfs:range :Bank, :Organization, :Process ;
-    rdfs:comment "Регулирует деятельность" .
-
-:RELATED_TO a owl:ObjectProperty ;
-    rdfs:domain :Concept ;
-    rdfs:range :Concept ;
-    rdfs:comment "Связан с другим понятием" .
-
-:REPORTS_TO a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :GovernmentOrg ;
-    rdfs:comment "Отчитывается перед государственным органом" .
-
-:REQUIRES a owl:ObjectProperty ;
-    rdfs:domain :Process, :System ;
-    rdfs:range :Concept, :Process ;
-    rdfs:comment "Требует ресурс или процесс" .
-
-:RESIDES_AT a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Address ;
-    rdfs:comment "Проживает по адресу" .
-
-:STARTS_ON a owl:ObjectProperty ;
-    rdfs:domain :Event ;
-    rdfs:range :Date ;
-    rdfs:comment "Дата начала события" .
-
-:SUPERVISES a owl:ObjectProperty ;
-    rdfs:domain :Department ;
-    rdfs:range :Process ;
-    rdfs:comment "Контролирует процесс" .
-
-:VENUE a owl:ObjectProperty ;
-    rdfs:domain :Event ;
-    rdfs:range :Location ;
-    rdfs:comment "Место проведения события" .
-
-:WORKS_AT a owl:ObjectProperty ;
-    rdfs:domain :Person ;
-    rdfs:range :Organization ;
-    rdfs:comment "Работает в организации" .
-
-:USES a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Department, :Product, :System, :Process ;
-    rdfs:range :Concept, :Technology, :Instrument ;
-    rdfs:comment "Использует инструмент или технологию" .
-
-:MITIGATES a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Process, :Instrument, :System, :Department, :Role ;
-    rdfs:range :Risk ;
-    rdfs:comment "Снижает или минимизирует риск" .
-
-:MONITORS a owl:ObjectProperty ;
-    rdfs:domain :Organization, :Department, :Person, :System ;
-    rdfs:range :Process, :Concept, :Risk ;
-    rdfs:comment "Осуществляет мониторинг" .
-
-:IMPLEMENTS a owl:ObjectProperty ;
-    rdfs:domain :Organization ;
-    rdfs:range :Process, :Instrument, :System ;
-    rdfs:comment "Внедряет процесс или систему" .
+# --- Назначения, выплаты и мотивация ---
+:ПОЛУЧАЕТ a owl:ObjectProperty ; rdfs:domain :Человек, :Организация, :Клиент ; rdfs:range :ЗаработнаяПлата, :Премия, :СоциальныйПакет, :Дивиденды, :Возмещение .
+:ИМЕЕТ_ПРАВО_НА a owl:ObjectProperty ; rdfs:domain :Человек, :Роль, :Клиент ; rdfs:range :СтимулирующаяВыплата, :ГодоваяПремия, :СоциальныйПакет, :Возмещение .
+:ЗАВИСИТ_ОТ a owl:ObjectProperty ; rdfs:domain :Понятие, :Процесс, :СтимулирующаяВыплата, :Риск ; rdfs:range :РезультатДеятельности, :Риск, :Понятие .
+:ПОДВЕРЖЕН_ВЛИЯНИЮ a owl:ObjectProperty ; rdfs:domain :СтимулирующаяВыплата, :Процесс, :Понятие, :Риск ; rdfs:range :НарушениеЛимитаРиска, :Событие, :Понятие .
+:ОТМЕНЯЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :ОбщееСобраниеАкционеров, :НаблюдательныйСовет ; rdfs:range :Документ, :СтимулирующаяВыплата, :Событие .
+:ИЗМЕНЯЕТ a owl:ObjectProperty ; rdfs:domain :Организация, :Подразделение, :Роль ; rdfs:range :Документ, :Процесс, :СтимулирующаяВыплата, :ФинансоваяТранзакция .

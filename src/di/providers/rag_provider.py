@@ -24,8 +24,8 @@ from src.persistence.neo4j.session_manager import Neo4jSessionManager
 
 class RAGProvider(Provider):
     @provide(scope=Scope.APP)
-    def provide_analytics(self, sm: Neo4jSessionManager) -> IGraphAnalyticsService:
-        return Neo4jGDSAnalyticsService(sm)
+    def provide_analytics(self, sm: Neo4jSessionManager, settings: RAGSettings) -> IGraphAnalyticsService:
+        return Neo4jGDSAnalyticsService(sm, settings)
 
     @provide(scope=Scope.APP)
     def provide_generator(self, factory: ChatModelFactory) -> IAnswerGenerator:
@@ -45,8 +45,9 @@ class RAGProvider(Provider):
         sm: Neo4jSessionManager,
         instance_repo: IInstanceRepository,
         analytics: IGraphAnalyticsService,
+        settings: RAGSettings,
     ) -> PPRStrategy:
-        return PPRStrategy(sm, instance_repo, analytics)
+        return PPRStrategy(sm, instance_repo, analytics, settings.ppr_top_k, settings.ppr_damping)
 
     @provide(scope=Scope.APP)
     def provide_community_strategy(
@@ -67,8 +68,8 @@ class RAGProvider(Provider):
         registry = RetrievalStrategyRegistry()
         registry.register(SearchMode.LOCAL, vector)
         registry.register(SearchMode.LOCAL_PPR, ppr)
-        registry.register(SearchMode.GLOBAL, community)
-        registry.register(SearchMode.HYBRID, HybridStrategy([vector, community]))
+        registry.register(SearchMode.GLOBAL, HybridStrategy([vector, community]))
+        registry.register(SearchMode.HYBRID, HybridStrategy([vector, community, ppr]))
         return registry
 
     @provide(scope=Scope.APP)

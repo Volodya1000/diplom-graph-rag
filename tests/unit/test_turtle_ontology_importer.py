@@ -1,8 +1,15 @@
 """Unit-тесты: парсинг Turtle → наши модели (без БД)."""
 
+from pathlib import Path
+
 import pytest
 
+from src.domain.ontology.base_tbox import BASE_TBOX_CLASSES
+from src.domain.ontology.base_tbox_relations import BASE_TBOX_RELATIONS
+from src.domain.ontology.ontology_update_validator import OntologyUpdateValidator
 from src.domain.ontology.schema import SchemaStatus
+from src.domain.ontology.schema_validator import SchemaValidator
+from src.domain.ontology.turtle_ontology_exporter import TurtleOntologyExporter
 from src.domain.ontology.turtle_ontology_importer import TurtleOntologyImporter
 
 pytestmark = pytest.mark.unit
@@ -97,3 +104,26 @@ class TestTurtleOntologyImporter:
         classes, relations = TurtleOntologyImporter.from_ttl("")
         assert classes == []
         assert relations == []
+
+
+def test_alpha_ontology_preserves_russian_class_hierarchy_after_import_and_export():
+    ttl = Path(__file__).resolve().parents[2] / "alpha_ontology.ttl"
+    classes, relations = TurtleOntologyImporter.from_ttl(ttl.read_text(encoding="utf-8"))
+    result = OntologyUpdateValidator().validate_merge([], [], classes, relations, {})
+
+    assert result.is_valid, result.errors
+    classes, relations = TurtleOntologyImporter.from_ttl(TurtleOntologyExporter.to_turtle(classes, relations))
+
+    schema = SchemaValidator(classes, relations)
+    assert schema.get_ancestors("КредитныйРиск") == {"КредитныйРиск", "Риск", "Понятие"}
+    assert schema.is_relation_allowed("ФизическоеЛицо", "РАБОТАЕТ_В", "Банк")
+    assert schema.is_relation_allowed("СистемаВнутреннегоКонтроля", "СНИЖАЕТ", "КредитныйРиск")
+
+
+def test_base_tbox_exposes_russian_names_for_extraction():
+    result = OntologyUpdateValidator().validate_merge([], [], BASE_TBOX_CLASSES, BASE_TBOX_RELATIONS, {})
+
+    assert result.is_valid, result.errors
+    schema = SchemaValidator(result.merged_classes, result.merged_relations)
+    assert "└ ФизическоеЛицо" in schema.format_hierarchy_tree()
+    assert "Человек → РАБОТАЕТ_В → Организация" in schema.format_relations()

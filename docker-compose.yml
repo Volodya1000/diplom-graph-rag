@@ -1,93 +1,138 @@
+name: ontorag
 services:
   neo4j:
     image: neo4j:2025.12.1-community
-    container_name: neo4j
     restart: unless-stopped
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     environment:
-      - NEO4J_AUTH=${NEO4J__USERNAME:-neo4j}/${NEO4J__PASSWORD:-password}
-      - NEO4J_server_default__listen__address=0.0.0.0
-      - NEO4J_server_default__advertised__address=127.0.0.1
-      - NEO4J_PLUGINS=["apoc","graph-data-science"]
-      - NEO4J_dbms_security_procedures_unrestricted=gds.*,apoc.*
+      NEO4J_AUTH: neo4j/${NEO4J__PASSWORD:-ontorag-local-password}
+      NEO4J_PLUGINS: '["apoc", "graph-data-science"]'
+      NEO4J_dbms_security_procedures_unrestricted: gds.*,apoc.*
     volumes:
       - neo4j_data:/data
       - neo4j_logs:/logs
-      - ./import:/import
-      - ./plugins:/plugins
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      test: [CMD-SHELL, "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
       start_period: 30s
 
-  open-webui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: open-webui
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.32.0@sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VLLM_PORT:-8000}:8000"
+    ipc: host
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
     volumes:
-      - open-webui:/app/backend/data
+      - type: bind
+        source: ${VLLM_MODEL_DIR:-./models/gemma-4-e4b-fp8}
+        target: /model
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - --model
+      - /model
+      - --served-model-name
+      - ${VLLM_SERVED_MODEL:-gemma-4-e4b-it}
+      - --api-key
+      - ${VLLM_API_KEY:-local-vllm}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --max-model-len
+      - ${VLLM_MAX_MODEL_LEN:-20000}
+      - --max-num-seqs
+      - "1"
+      - --gpu-memory-utilization
+      - ${VLLM_GPU_MEMORY_UTILIZATION:-0.85}
+      - --cpu-offload-gb
+      - ${VLLM_CPU_OFFLOAD_GB:-8}
+      - --limit-mm-per-prompt
+      - '{"image": 0, "audio": 0}'
+      - --enforce-eager
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 80
+      start_period: 120s
+
+  api:
+    image: ontorag-api:local
+    build: .
+    restart: unless-stopped
+    user: "10001:10001"
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8001"
+    environment:
+      NEO4J__URI: bolt://neo4j:7687
+      NEO4J__USER: neo4j
+      NEO4J__PASSWORD: ${NEO4J__PASSWORD:-ontorag-local-password}
+      LLM__PROVIDER: vllm
+      LLM__BASE_URL: http://vllm:8000/v1
+      LLM__MODEL_NAME: ${VLLM_SERVED_MODEL:-gemma-4-e4b-it}
+      LLM__API_KEY: ${VLLM_API_KEY:-local-vllm}
+      EMBEDDING_DEVICE: cpu
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8001}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      vllm:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/data/uploads
+      - api_cache:/home/app/.cache
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.6.43@sha256:9cb724e0bc84f05ba2f81a3da5f53f5add07e1001065d83f3b6b70b9a9eeef19
+    profiles: [ui]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OPENWEBUI_PORT:-3000}:8080"
+    environment:
+      OPENAI_API_BASE_URL: http://pipelines:9099
+      OPENAI_API_KEY: ${PIPELINES_API_KEY:-local-pipelines}
     depends_on:
       pipelines:
         condition: service_started
-    ports:
-      - "3000:8080"
-    environment:
-      - DEFAULT_USER_EMAIL=admin@example.com
-      - DEFAULT_USER_PASSWORD=12345
-      - DEFAULT_USER_ROLE=admin
-      - ENABLE_PIPELINES=true
-      - OPENAI_API_BASE_URL=http://pipelines:9099
-      - OPENAI_API_KEY=0p3n-w3bu!
+    volumes:
+      - openwebui_data:/app/backend/data
     extra_hosts:
       - host.docker.internal:host-gateway
-    restart: unless-stopped
 
   pipelines:
-    image: ghcr.io/open-webui/pipelines:main
-    container_name: pipelines
+    image: ghcr.io/open-webui/pipelines:main@sha256:b48e9bc338ce2be0acfbeff01810db72408a12f07739f9e3879c1f2b00952d6e
+    profiles: [ui]
     restart: unless-stopped
-    ports:
-      - 9099:9099
-      - 9098:9098
-    volumes:
-      - ./pipelines:/app/pipelines
     environment:
-      - PIPELINES_API_KEY=0p3n-w3bu!
-      - PIPELINES_DIR=/app/pipelines/
-    extra_hosts:
-      - host.docker.internal:host-gateway
-
-  vllm:
-    image: vllm/vllm-openai:latest
-    container_name: vllm
-    runtime: nvidia
-    ports:
-      - "8000:8000"
-
-    ipc: host
-
+      PIPELINES_API_KEY: ${PIPELINES_API_KEY:-local-pipelines}
+      API_BASE_URL: http://api:8001/v1
     volumes:
-      - ./models/Qwen3.5-9B-AWQ:/model:ro
+      - ./pipelines/graphrag_pipeline.py:/app/pipelines/graphrag_pipeline.py:ro
+    depends_on:
+      api:
+        condition: service_healthy
 
-    command: >
-      --model /model
-      --host 0.0.0.0
-      --port 8000
-      --served-model-name Qwen3.5-9B-AWQ
-      --max-model-len 16384
-      --gpu-memory-utilization 0.85
-      --tensor-parallel-size 1
-      --trust-remote-code
-      --enable-prefix-caching
-      --quantization awq_marlin
-      --enforce-eager
-      --cpu-offload-gb 20
-
-    restart: unless-stopped
 volumes:
   neo4j_data:
   neo4j_logs:
-  open-webui:
+  uploads:
+  api_cache:
+  openwebui_data:
