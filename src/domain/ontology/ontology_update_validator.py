@@ -16,8 +16,8 @@ class ValidationResult(BaseModel):
 class OntologyUpdateValidator:
     """100% бизнес-логика. Никаких репозиториев — только данные."""
 
-    CLASS_NAME_RE = re.compile(r"^[A-Z][a-zA-Z0-9]*$")
-    REL_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+    CLASS_NAME_RE = re.compile(r"[A-ZА-ЯЁ][A-Za-zА-Яа-яЁё0-9]*")
+    REL_NAME_RE = re.compile(r"[A-ZА-ЯЁ][A-ZА-ЯЁ0-9_]*")
 
     def validate_merge(
         self,
@@ -71,13 +71,13 @@ class OntologyUpdateValidator:
         errors.extend(
             f"Неверный формат класса: {c.name} (должен быть CamelCase)"
             for c in proposed_classes
-            if not self.CLASS_NAME_RE.match(c.name)
+            if not self.CLASS_NAME_RE.fullmatch(c.name)
         )
 
         errors.extend(
             f"Неверный формат отношения: {r.relation_name} (UPPER_SNAKE_CASE)"
             for r in proposed_relations
-            if not self.REL_NAME_RE.match(r.relation_name)
+            if not self.REL_NAME_RE.fullmatch(r.relation_name)
         )
 
         return ValidationResult(

@@ -2,6 +2,7 @@ import logging
 from typing import Any
 
 from collections import Counter
+from src.config.rag_settings import RAGSettings
 
 from src.domain.interfaces.services.graph_analytics_service import (
     IGraphAnalyticsService,
@@ -32,8 +33,9 @@ logger = logging.getLogger(__name__)
 
 
 class Neo4jGDSAnalyticsService(Neo4jBaseRepository, IGraphAnalyticsService):
-    def __init__(self, session_manager):
+    def __init__(self, session_manager, settings: RAGSettings | None = None):
         super().__init__(session_manager)
+        self._rag_settings = settings or RAGSettings()
 
     async def ensure_projection(self, projection_name: str = "instance_graph") -> None:
         data = await self._fetch_all(GraphExistsQuery(name=projection_name))
@@ -60,6 +62,14 @@ class Neo4jGDSAnalyticsService(Neo4jBaseRepository, IGraphAnalyticsService):
                 projection=projection_name,
                 prop=write_property,
                 algo_call=algo_call,
+                config={
+                    "gamma": self._rag_settings.leiden_gamma,
+                    "maxLevels": self._rag_settings.leiden_max_levels,
+                    "theta": self._rag_settings.leiden_theta,
+                    "tolerance": self._rag_settings.leiden_tolerance,
+                    "randomSeed": self._rag_settings.random_seed,
+                    "concurrency": 1,
+                } if algorithm == "leiden" else {"concurrency": 1},
             ),
         )
         count = data[0]["communityCount"]

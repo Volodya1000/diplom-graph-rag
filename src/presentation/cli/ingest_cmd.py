@@ -57,5 +57,6 @@ async def _run(file_path: Path):
     except Exception as e:
         console.print(f"[bold red]✖ Ошибка:[/bold red] {e}")
         logging.getLogger(__name__).exception("Детали:")
+        raise
     finally:
         await container.close()

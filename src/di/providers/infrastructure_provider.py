@@ -88,7 +88,7 @@ class InfrastructureProvider(Provider):
 
     @provide(scope=Scope.APP)
     def provide_embedder(self, config: AppSettings) -> IEmbeddingService:
-        return SentenceTransformerService(config.embedding_model)
+        return SentenceTransformerService(config.embedding_model, device=config.embedding_device)
 
     @provide(scope=Scope.APP)
     def provide_parser(self, config: AppSettings) -> DocProcessor:

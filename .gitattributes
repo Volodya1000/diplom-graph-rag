@@ -17,3 +17,9 @@
 *.zip binary
 *.tar binary
 *.gz binary
+
+.env.example text eol=lf
+.gitignore text eol=lf
+*.ttl text eol=lf
+*.lock text eol=lf
+Dockerfile text eol=lf

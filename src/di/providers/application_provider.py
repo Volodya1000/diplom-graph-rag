@@ -59,6 +59,7 @@ class ApplicationProvider(Provider):
         return EntityResolutionMatcher(
             levenshtein_threshold=ext_settings.levenshtein_threshold,
             strict_name_threshold=ext_settings.strict_name_threshold,
+            no_vector_merge_types=ext_settings.no_vector_merge_types,
         )
 
     er_orchestrator = provide(EntityResolutionOrchestrator, scope=Scope.APP)

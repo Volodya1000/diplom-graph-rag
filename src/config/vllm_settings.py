@@ -13,6 +13,7 @@ class VLLMSettings(BaseModel, LLMSettings):
     max_tokens: int = 8192
     base_url: str = "http://localhost:8000/v1"
     api_key: SecretStr | None = None
+    enable_thinking: bool = False
 
     def get_base_url(self) -> str:
         return self.base_url

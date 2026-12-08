@@ -2,9 +2,10 @@ import time
 import uuid
 
 from dishka.integrations.fastapi import FromDishka, inject
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
-from domain.models.search import SearchMode
+from src.domain.models.search import SearchMode
+from src.config.app_settings import AppSettings
 from src.application.use_cases.answer_question import AnswerQuestionUseCase
 from src.presentation.api.schemas.chat import (
     ChatChoice,
@@ -22,18 +23,21 @@ router = APIRouter(prefix="/v1/chat", tags=["Chat"])
 async def create_chat_completion(
     request: ChatCompletionRequest,
     use_case: FromDishka[AnswerQuestionUseCase],
+    config: FromDishka[AppSettings],
 ):
     user_message = next(
         (m.content for m in reversed(request.messages) if m.role == "user"),
         "",
     )
     if not user_message:
-        raise ValueError("No user message found")
+        raise HTTPException(status_code=422, detail="No user message found")
 
     response = await use_case.execute(
         question=user_message,
         mode=request.search_mode or SearchMode.HYBRID,
         top_k=request.top_k or 10,
+        system_prompt="\n\n".join(m.content for m in request.messages if m.role == "system") or None,
+        temperature=request.temperature,
     )
 
     return ChatCompletionResponse(
@@ -49,4 +53,6 @@ async def create_chat_completion(
         usage=Usage(),
         sources=[s.model_dump() for s in response.sources],
         context_stats=response.context_stats,
+        retrieved_contexts=response.retrieved_contexts,
+        generation_model=config.llm.model_name,
     )

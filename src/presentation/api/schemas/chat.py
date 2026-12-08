@@ -1,6 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from domain.models.search import SearchMode
+from src.domain.models.search import SearchMode
 
 
 class ChatMessage(BaseModel):
@@ -12,8 +12,8 @@ class ChatCompletionRequest(BaseModel):
     model: str = "graphrag-hybrid"
     search_mode: SearchMode | None = None
     messages: list[ChatMessage]
-    temperature: float | None = 0.7
-    top_k: int | None = 10
+    temperature: float | None = Field(default=None, ge=0, le=2)
+    top_k: int = Field(default=10, ge=1, le=100)
 
 
 class ChatChoice(BaseModel):
@@ -35,5 +35,7 @@ class ChatCompletionResponse(BaseModel):
     model: str
     choices: list[ChatChoice]
     usage: Usage
-    sources: list[dict] = []
-    context_stats: dict = {}
+    sources: list[dict] = Field(default_factory=list)
+    context_stats: dict = Field(default_factory=dict)
+    retrieved_contexts: list[str] = Field(default_factory=list)
+    generation_model: str = ""

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from src.domain.models.community import GraphCommunity
@@ -55,12 +55,13 @@ class DetectCommunitiesQuery(Neo4jQuery[dict[str, Any]]):
     projection: str
     prop: str
     algo_call: str
+    config: dict[str, Any] = field(default_factory=dict)
 
     def get_query(self) -> str:
-        return f"CALL {self.algo_call}($projection, {{writeProperty: $prop}}) YIELD communityCount, modularity RETURN communityCount, modularity"
+        return f"CALL {self.algo_call}($projection, $config) YIELD communityCount, modularity RETURN communityCount, modularity"
 
     def get_params(self) -> dict[str, Any]:
-        return {"projection": self.projection, "prop": self.prop}
+        return {"projection": self.projection, "config": {**self.config, "writeProperty": self.prop}}
 
     def map_record(self, record: dict[str, Any]) -> dict[str, Any]:
         return record

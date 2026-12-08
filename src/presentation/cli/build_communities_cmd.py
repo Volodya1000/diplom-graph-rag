@@ -105,7 +105,7 @@ async def _run(
                     str(comm.community_id),
                     str(comm.entity_count),
                     entities,
-                    comm.summar,
+                    comm.summary or "",
                 )
 
             console.print(table)
@@ -113,5 +113,6 @@ async def _run(
     except Exception as e:
         console.print(f"[bold red]✖ {e}[/bold red]")
         logging.getLogger(__name__).exception("Детали:")
+        raise
     finally:
         await container.close()

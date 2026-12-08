@@ -1,6 +1,6 @@
 import re
 
-_RE_NON_ALNUM = re.compile(r"[^A-Za-z0-9_]")
+_RE_NON_ALNUM = re.compile(r"[^A-Za-zА-Яа-яЁё0-9_]")
 
 
 def normalize_predicate(predicate: str) -> str:

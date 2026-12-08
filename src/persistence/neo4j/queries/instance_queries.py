@@ -10,7 +10,7 @@ from src.persistence.neo4j.mappers.node_mappers import (
 
 from .base import Neo4jQuery
 
-_SAFE_REL = re.compile(r"[^A-Za-z0-9_]")
+_SAFE_REL = re.compile(r"[^A-Za-zА-Яа-яЁё0-9_]")
 
 
 @dataclass

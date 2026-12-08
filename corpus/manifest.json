@@ -1,0 +1,70 @@
+{
+  "documents": [
+    {
+      "filename": "01_document.pdf",
+      "original_filename": "Декрет_Президента_Республики_Беларусь_о_гарантиях_сохранности_денежных_средств_физических_лиц_размещенных_на_счетах_и_в_банковских_вкладах.pdf",
+      "bytes": 506167,
+      "sha256": "ea6c8469602d68698cfb4e791aeb97d3fe4dc73da88f78887e2def265fa4efcd"
+    },
+    {
+      "filename": "02_document.pdf",
+      "original_filename": "Закон_Республики_Беларусь_о_гарантированном_возмещении_банковских_вкладов_депозитов_физических_лиц.pdf",
+      "bytes": 206725,
+      "sha256": "bc46475b0ff988288887fb8d503c695adb72d1f1de89214922ca6e4939c2691a"
+    },
+    {
+      "filename": "03_document.pdf",
+      "original_filename": "Кодекса_корпоративного_управления_зао_альфа_банк.pdf",
+      "bytes": 135789,
+      "sha256": "f4989cf3d3bea44e6e7a35e39e21edaeb3e12afb00002722187b0e18e2533005"
+    },
+    {
+      "filename": "04_document.pdf",
+      "original_filename": "Описание_политики_банка_по_вознаграждениям_руководителей_и_работников_банка.pdf",
+      "bytes": 116199,
+      "sha256": "0e841b51085b2725edecdbf06433b7102ca67e2ba908f6fd9ca9b94f4eeb2996"
+    },
+    {
+      "filename": "05_document.pdf",
+      "original_filename": "Организация_системы_комплаенс_контроля.pdf",
+      "bytes": 201345,
+      "sha256": "0ef2aa40437ffc3b6496a6352a58442088f6d22f171ffa94384529cacffd190d"
+    },
+    {
+      "filename": "06_document.pdf",
+      "original_filename": "Политика_в_сфере_предотвращения_легализации_доходов_полученных_преступным_путем_финансирования_террористической_деятельности_и_финансирования_распространения_оружия_массового_поражения.pdf",
+      "bytes": 393160,
+      "sha256": "95967c0bf43532092ec64d47350d9551d7e6b10f1f815aaf7fdd735543d27c9d"
+    },
+    {
+      "filename": "07_document.pdf",
+      "original_filename": "Политика_зао_альфа_банк_в_области_противодействия_коррупции.pdf",
+      "bytes": 466295,
+      "sha256": "171ac7131814e4aed1ad017c1efbb826ec92bc2d8ad1bc4142870935a2130b3c"
+    },
+    {
+      "filename": "08_document.pdf",
+      "original_filename": "Политика_по_управлению_конфликтом_интересов.pdf",
+      "bytes": 311405,
+      "sha256": "ab1d68bcd60a612b91fb20124c6e925b7fd75c2760d1e76558d006810785eacb"
+    },
+    {
+      "filename": "09_document.pdf",
+      "original_filename": "Принципы_и_стандарты_профессиональной_этики.pdf",
+      "bytes": 202762,
+      "sha256": "5151d0bd2975bd03c6c5166a681640ed5b16584be88357ffe898034c978763f5"
+    },
+    {
+      "filename": "10_document.pdf",
+      "original_filename": "Система_внутреннего_контроля_зао_альфа_банк.pdf",
+      "bytes": 187531,
+      "sha256": "2fd06ef4fc8dc9c203fcfe81cd4e3892352384560dd671345d53222fa7f00489"
+    },
+    {
+      "filename": "11_document.pdf",
+      "original_filename": "Система_управления_рисками_зао_альфа_банк.pdf",
+      "bytes": 373694,
+      "sha256": "5f09800c4c7d2685fcb736be7f4f94e2bbb4497daca1e6d9b373014b40771b8f"
+    }
+  ]
+}

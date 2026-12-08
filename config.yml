@@ -1,6 +1,7 @@
 # config.yml
 
-embedding_model: "paraphrase-multilingual-MiniLM-L12-v2"
+embedding_model: "ai-forever/FRIDA"
+embedding_device: "cpu"
 
 neo4j:
   uri: "bolt://localhost:7687"
@@ -10,20 +11,12 @@ neo4j:
   vector_search_threshold: 0.70
 
 llm:
-  provider: ollama
-  model_name: "gpt-oss:120b-cloud"
+  provider: vllm
+  model_name: "gemma-4-e4b-it"
+  base_url: "http://localhost:8000/v1"
   temperature: 0.1
   max_tokens: 4096
-  is_cloud: true
-  local_url: "http://localhost:11434"
-
-#llm:
-#  provider: vllm
-#  model_name: "Qwen2.5-7B-Instruct-AWQ"
-#  temperature: 0.1
-#  max_tokens: 8192
-#  is_cloud: false
-#  local_url: "http://localhost:8000"
+  enable_thinking: false
 
 chunking:
   tokenizer_model: "sentence-transformers/all-MiniLM-L6-v2" #ai-forever/FRIDA
@@ -45,7 +38,7 @@ extraction:
   max_entity_name_chars: 60
   min_entity_name_chars: 2
   max_triples_per_chunk: 15
-  no_vector_merge_types: ["date", "event"]
+  no_vector_merge_types: ["date", "event", "дата", "событие"]
 
   # Жесткий контроль связей (запрет придумывать свои предикаты)
   strict_allowed_relations: true
@@ -61,3 +54,13 @@ extraction:
     "современные направления", "техническая сторона", "результат",
     "цель", "задача", "проблема", "подход", "статья", "документ"
   ]
+
+rag:
+  max_context_chars: 12000
+  ppr_top_k: 20
+  ppr_damping: 0.85
+  leiden_gamma: 1.0
+  leiden_max_levels: 10
+  leiden_theta: 0.01
+  leiden_tolerance: 0.0001
+  random_seed: 42

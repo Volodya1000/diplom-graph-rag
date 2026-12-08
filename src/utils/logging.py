@@ -60,10 +60,6 @@ def disable_noisy_loggers():
         logger.setLevel(logging.ERROR)
         logger.propagate = False
 
-    from transformers.utils import logging as transformers_logging
-
-    transformers_logging.set_verbosity_error()
-
     warnings.filterwarnings("ignore", category=UserWarning, module="transformers")
     warnings.filterwarnings("ignore", message=".*layers were not sharded.*")
     warnings.filterwarnings("ignore", message=".*Token indices sequence length is longer.*")

@@ -234,16 +234,17 @@ class TestDateProtection:
 
         assert result == "id-d1"
 
-    def test_similar_dates_do_not_merge(self, matcher):
+    @pytest.mark.parametrize("class_name", ["Date", "Дата"])
+    def test_similar_dates_do_not_merge(self, matcher, class_name):
         candidates = [
             InstanceNode(
                 instance_id="id-d1",
                 name="2010 год",
-                class_name="Date",
+                class_name=class_name,
                 chunk_id="c1",
             ),
         ]
-        target = RawExtractedEntity(name="2020 год", type="Date")
+        target = RawExtractedEntity(name="2020 год", type=class_name)
 
         result = matcher.find_best_match(target, candidates)
 
@@ -263,3 +264,18 @@ class TestDateProtection:
         result = matcher.find_best_match(target, candidates)
 
         assert result is None
+
+    @pytest.mark.parametrize("target_type,candidate_type", [("ПериодВремени", "Проект"), ("Проект", "ПериодВремени")])
+    def test_configured_type_requires_exact_names_in_either_direction(self, target_type, candidate_type):
+        matcher = EntityResolutionMatcher(no_vector_merge_types={"  ПЕРИОДВРЕМЕНИ  "})
+        candidate = InstanceNode(
+            instance_id="old",
+            name="Первое полугодие 2025 года",
+            class_name=candidate_type,
+            chunk_id="c1",
+        )
+        similar = RawExtractedEntity(name="Первое полугодие 2026 года", type=target_type)
+        exact = RawExtractedEntity(name=candidate.name, type=target_type)
+
+        assert matcher.find_best_match(similar, [candidate]) is None
+        assert matcher.find_best_match(exact, [candidate]) == "old"

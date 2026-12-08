@@ -61,9 +61,9 @@ Thumbs.db
 *.onnx
 *.onnx_data/
 *.onnx.*
-data/
+/data/
 datasets/
-models/
+/models/
 checkpoints/
 cache/
 chroma/
@@ -105,3 +105,5 @@ plugins/
 pipelines/graphrag_pipeline/
 
 allure-results/
+
+/.pytest-*/

@@ -54,6 +54,7 @@ class ChatModelFactory:
                 "temperature": temp,
                 "default_headers": s.get_headers(),
                 "model_kwargs": model_kwargs,
+                "extra_body": {"chat_template_kwargs": {"enable_thinking": s.enable_thinking}},
             }
 
             return ChatOpenAI(**openai_kwargs)

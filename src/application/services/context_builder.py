@@ -28,7 +28,8 @@ class ContextBuilder:
             if chunks_section:
                 sections.append(chunks_section)
 
-        return "\n\n".join(sections) if sections else "(контекст не найден)"
+        context = "\n\n".join(sections) if sections else "(контекст не найден)"
+        return context[:self._settings.max_context_chars]
 
     def _build_communities_section(self, communities: list) -> str:
         lines = ["=== ОБЗОР ПО ТЕМАМ ==="]

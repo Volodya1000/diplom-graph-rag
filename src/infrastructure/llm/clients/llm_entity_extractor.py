@@ -88,7 +88,7 @@ class OllamaClient(ILLMClient):
 
         except Exception as e:
             logger.exception(f"❌ LLM extraction failed: {e}")
-            return ExtractionResult()
+            raise
 
     async def _run_extraction_chain(
         self,

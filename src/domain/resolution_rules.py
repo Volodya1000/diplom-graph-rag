@@ -1,12 +1,13 @@
-"""Entity Resolution с защитой дат от ложного мержа."""
+"""Правила сопоставления извлечённых сущностей."""
+
+from collections.abc import Collection
 
 import Levenshtein
 
 from src.domain.models.extraction import RawExtractedEntity
 from src.domain.models.nodes import InstanceNode
 
-# Типы, для которых vector search НЕ должен работать
-_NO_VECTOR_MERGE_TYPES = {"date"}
+_DEFAULT_NO_VECTOR_MERGE_TYPES = frozenset({"date", "event", "дата", "событие"})
 
 
 class EntityResolutionMatcher:
@@ -14,9 +15,14 @@ class EntityResolutionMatcher:
         self,
         levenshtein_threshold: float = 0.85,
         strict_name_threshold: float = 0.95,
+        no_vector_merge_types: Collection[str] = _DEFAULT_NO_VECTOR_MERGE_TYPES,
     ):
         self.levenshtein_threshold = levenshtein_threshold
         self.strict_name_threshold = strict_name_threshold
+        self._no_vector_merge_types = frozenset(name.strip().lower() for name in no_vector_merge_types)
+
+    def allows_fuzzy_match(self, class_name: str) -> bool:
+        return class_name.strip().lower() not in self._no_vector_merge_types
 
     @staticmethod
     def _name_similarity(a: str, b: str) -> float:
@@ -35,14 +41,7 @@ class EntityResolutionMatcher:
     ) -> str | None:
         target_name = target.name.strip().lower()
         target_type = target.type.strip().lower()
-
-        # Даты НЕ мержатся через vector search —
-        # только точное совпадение строки
-        if target_type in _NO_VECTOR_MERGE_TYPES:
-            for cand in candidates:
-                if cand.name.strip().lower() == target_name:
-                    return cand.instance_id
-            return None
+        allow_fuzzy = self.allows_fuzzy_match(target_type)
 
         best_id: str | None = None
         best_score: float = 0.0
@@ -51,11 +50,12 @@ class EntityResolutionMatcher:
             cand_name = cand.name.strip().lower()
             cand_type = cand.class_name.strip().lower()
 
-            sim = self._name_similarity(target_name, cand_name)
-
-            # Правило 1: Точное совпадение
             if target_name == cand_name:
                 return cand.instance_id
+            if not allow_fuzzy or not self.allows_fuzzy_match(cand_type):
+                continue
+
+            sim = self._name_similarity(target_name, cand_name)
 
             # Правило 2: Очень высокий Левенштейн
             if sim >= self.strict_name_threshold:
